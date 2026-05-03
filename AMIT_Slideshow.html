@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AMIT Slideshow Builder</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Cairo',sans-serif;
+}
+
+body{
+background:#f3f3f3;
+overflow:hidden;
+}
+
+.header{
+height:100px;
+background:white;
+display:flex;
+align-items:center;
+padding:0 30px;
+box-shadow:0 4px 20px rgba(0,0,0,0.08);
+}
+
+.logo{
+width:170px;
+}
+
+.layout{
+display:flex;
+height:calc(100vh - 100px);
+}
+
+.sidebar{
+width:360px;
+background:white;
+padding:25px;
+overflow:auto;
+border-left:1px solid #ddd;
+}
+
+.sidebar h2{
+font-size:28px;
+font-weight:900;
+margin-bottom:20px;
+color:#111;
+}
+
+.input{
+width:100%;
+padding:14px;
+border-radius:14px;
+border:1px solid #ccc;
+margin-bottom:14px;
+font-size:16px;
+}
+
+.btn{
+width:100%;
+padding:15px;
+border:none;
+border-radius:18px;
+font-size:16px;
+font-weight:800;
+color:white;
+cursor:pointer;
+margin-bottom:12px;
+transition:0.35s;
+}
+
+.btn:hover{
+transform:translateY(-3px);
+}
+
+.primary{
+background:linear-gradient(135deg,#E50914,#ff4d5a);
+}
+
+.dark{
+background:linear-gradient(135deg,#111111,#4a4a4a);
+}
+
+.blue{
+background:linear-gradient(135deg,#001f54,#003b8e);
+}
+
+.orange{
+background:linear-gradient(135deg,#ff6a00,#ff9f43);
+}
+
+.green{
+background:linear-gradient(135deg,#00c853,#00e676);
+}
+
+.workspace{
+flex:1;
+padding:35px;
+overflow:auto;
+}
+
+.node{
+background:white;
+border-radius:24px;
+padding:20px;
+margin-bottom:18px;
+box-shadow:0 12px 30px rgba(0,0,0,0.08);
+}
+
+.node-header{
+display:flex;
+align-items:center;
+gap:14px;
+flex-wrap:wrap;
+}
+
+.level-badge{
+padding:10px 16px;
+border-radius:14px;
+font-weight:900;
+color:white;
+}
+
+.level-0{
+background:linear-gradient(135deg,#E50914,#ff4d5a);
+}
+
+.level-1{
+background:linear-gradient(135deg,#111111,#4a4a4a);
+}
+
+.level-2,
+.level-3,
+.level-4{
+background:linear-gradient(135deg,#001f54,#003b8e);
+}
+
+.node-title{
+font-size:22px;
+font-weight:900;
+color:#111;
+}
+
+.node-image{
+margin-top:18px;
+max-width:260px;
+max-height:180px;
+width:auto;
+height:auto;
+object-fit:contain;
+border-radius:18px;
+background:#fff;
+padding:10px;
+box-shadow:0 10px 25px rgba(0,0,0,0.1);
+display:none;
+}
+
+.children{
+margin-top:18px;
+padding-right:30px;
+}
+
+.node-actions{
+margin-top:16px;
+display:flex;
+gap:10px;
+flex-wrap:wrap;
+}
+
+.small-btn{
+padding:10px 14px;
+border:none;
+border-radius:12px;
+font-size:14px;
+font-weight:800;
+color:white;
+cursor:pointer;
+}
+
+.empty{
+height:100%;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:28px;
+font-weight:900;
+color:#888;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+<img src="images/amit-logo.png" class="logo">
+</div>
+
+<div class="layout">
+
+<div class="sidebar">
+<h2>AMIT Builder</h2>
+
+<input type="text" class="input" id="videoTitle" placeholder="اسم الفيديو">
+<input type="text" class="input" id="mainTitle" placeholder="الفكرة الرئيسية">
+
+<button class="btn primary" id="createRootBtn">إنشاء الفكرة الرئيسية</button>
+<button class="btn green" id="openSlideshowBtn">Open Slideshow</button>
+</div>
+
+<div class="workspace" id="workspace">
+<div class="empty">ابدأ بإنشاء الفكرة الرئيسية</div>
+</div>
+
+</div>
+
+<script>
+
+let rootData = null;
+
+function generateId(){
+return '_' + Math.random().toString(36).substr(2,9);
+}
+
+function createNodeObject(title,level){
+return {
+id:generateId(),
+title:title,
+level:level,
+image:'',
+children:[]
+};
+}
+
+function renderTree(){
+
+const workspace=document.getElementById('workspace');
+workspace.innerHTML='';
+
+if(!rootData){
+workspace.innerHTML='<div class="empty">ابدأ بإنشاء الفكرة الرئيسية</div>';
+return;
+}
+
+workspace.appendChild(renderNode(rootData));
+
+}
+
+function renderNode(node){
+
+const wrapper=document.createElement('div');
+wrapper.className='node';
+
+const header=document.createElement('div');
+header.className='node-header';
+
+const badge=document.createElement('div');
+badge.className=`level-badge level-${node.level}`;
+badge.innerText=`Level ${node.level}`;
+
+const title=document.createElement('div');
+title.className='node-title';
+title.innerText=node.title;
+
+header.appendChild(badge);
+header.appendChild(title);
+
+const image=document.createElement('img');
+image.className='node-image';
+
+if(node.image){
+image.src=node.image;
+image.style.display='block';
+}
+
+const actions=document.createElement('div');
+actions.className='node-actions';
+
+const addChildBtn=document.createElement('button');
+addChildBtn.className='small-btn dark';
+addChildBtn.innerText='إضافة مستوى فرعي';
+
+addChildBtn.onclick=function(){
+
+const childTitle=prompt('اكتب اسم المستوى الفرعي');
+
+if(!childTitle) return;
+
+node.children.push(createNodeObject(childTitle,node.level+1));
+
+renderTree();
+
+}
+
+const addImageBtn=document.createElement('button');
+addImageBtn.className='small-btn orange';
+addImageBtn.innerText='إضافة صورة';
+
+addImageBtn.onclick=function(){
+
+const input=document.createElement('input');
+input.type='file';
+input.accept='image/*';
+
+input.onchange=function(e){
+
+const file=e.target.files[0];
+if(!file) return;
+
+const reader=new FileReader();
+
+reader.onload=function(event){
+node.image=event.target.result;
+renderTree();
+}
+
+reader.readAsDataURL(file);
+
+}
+
+input.click();
+
+}
+
+actions.appendChild(addChildBtn);
+actions.appendChild(addImageBtn);
+
+wrapper.appendChild(header);
+wrapper.appendChild(image);
+wrapper.appendChild(actions);
+
+if(node.children.length>0){
+
+const children=document.createElement('div');
+children.className='children';
+
+node.children.forEach(child=>{
+children.appendChild(renderNode(child));
+});
+
+wrapper.appendChild(children);
+
+}
+
+return wrapper;
+
+}
+
+function flattenSlides(node,array=[]){
+
+array.push({
+title:node.title,
+level:node.level,
+image:node.image
+});
+
+node.children.forEach(child=>{
+flattenSlides(child,array);
+});
+
+return array;
+
+}
+
+document.getElementById('createRootBtn').addEventListener('click',function(){
+
+const title=document.getElementById('mainTitle').value.trim();
+
+if(!title){
+alert('اكتب الفكرة الرئيسية');
+return;
+}
+
+rootData=createNodeObject(title,0);
+
+renderTree();
+
+});
+
+document.getElementById('openSlideshowBtn').addEventListener('click',function(){
+
+if(!rootData){
+alert('أنشئ الفكرة أولاً');
+return;
+}
+
+const slides=flattenSlides(rootData);
+const videoTitle=document.getElementById('videoTitle').value || 'Video Title';
+
+const newWindow=window.open('','_blank');
+
+const html=`
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AMIT Slideshow</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Cairo',sans-serif;}
+body{
+overflow:hidden;
+background:url('images/BG.jpg') center center / cover no-repeat fixed;
+color:white;
+}
+.overlay{
+position:fixed;
+inset:0;
+background:rgba(0,0,0,0.45);
+}
+.header{
+position:absolute;
+top:0;
+left:0;
+width:100%;
+height:110px;
+z-index:10;
+}
+.logo{
+position:absolute;
+left:35px;
+top:50%;
+transform:translateY(-50%);
+width:180px;
+}
+.video-title{
+position:absolute;
+right:0;
+top:0;
+width:58%;
+height:95px;
+background:#2b2b2b;
+clip-path:polygon(0 0,100% 0,100% 100%,7% 100%,0 75%);
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:34px;
+font-weight:900;
+}
+.stage{
+background-color: white;
+position:relative;
+width:100vw;
+height:100vh;
+display:flex;
+align-items:center;
+justify-content:center;
+padding-top:110px;
+}
+.slide{
+position:absolute;
+display:none;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+gap:35px;
+width:100%;
+}
+.slide.active{
+display:flex;
+animation:slideIn 1s ease;
+}
+@keyframes slideIn{
+from{opacity:0;transform:scale(0.9)}
+to{opacity:1;transform:scale(1)}
+}
+.slide-title{
+padding:22px 42px;
+border-radius:28px;
+font-size:44px;
+font-weight:900;
+box-shadow:0 25px 55px rgba(0,0,0,0.35);
+max-width:75%;
+text-align:center;
+}
+.level-0{background:linear-gradient(135deg,#E50914,#ff4d5a);}
+.level-1{background:linear-gradient(135deg,#111111,#4a4a4a);}
+.level-2,.level-3,.level-4{background:linear-gradient(135deg,#001f54,#003b8e);}
+.image-wrap{
+width:100%;
+display:flex;
+justify-content:center;
+align-items:center;
+}
+.slide-image{
+max-width:720px;
+max-height:420px;
+width:auto;
+height:auto;
+object-fit:contain;
+background:white;
+padding:12px;
+border-radius:30px;
+box-shadow:0 30px 65px rgba(0,0,0,0.4);
+}
+.controls{
+position:fixed;
+bottom:25px;
+left:50%;
+transform:translateX(-50%);
+display:flex;
+gap:15px;
+z-index:20;
+}
+.controls button{
+border:none;
+padding:16px 28px;
+border-radius:18px;
+font-size:18px;
+font-weight:900;
+background:linear-gradient(135deg,#111111,#4a4a4a);
+color:white;
+cursor:pointer;
+}
+.counter{
+position:fixed;
+right:25px;
+bottom:25px;
+background:rgba(0,0,0,0.5);
+padding:12px 18px;
+border-radius:16px;
+font-weight:800;
+}
+</style>
+</head>
+<body>
+<div class="overlay"></div>
+<div class="header">
+<img src="images/amit-logo.png" class="logo">
+<div class="video-title">${videoTitle}</div>
+</div>
+<div class="stage" id="stage"></div>
+<div class="controls">
+<button onclick="prevSlide()">Previous</button>
+<button onclick="nextSlide()">Next</button>
+</div>
+<div class="counter" id="counter"></div>
+<script>
+const slides=${JSON.stringify(slides)};
+let current=0;
+const stage=document.getElementById('stage');
+const counter=document.getElementById('counter');
+function imageAnimation(img){
+const animations=['zoom','fade','slide','rotate'];
+const random=animations[Math.floor(Math.random()*animations.length)];
+if(random==='zoom'){
+img.animate([{opacity:0,transform:'scale(0.7)'},{opacity:1,transform:'scale(1)'}],{duration:1500,easing:'ease-out'});
+}
+if(random==='fade'){
+img.animate([{opacity:0},{opacity:1}],{duration:1700,easing:'ease-out'});
+}
+if(random==='slide'){
+img.animate([{opacity:0,transform:'translateY(70px)'},{opacity:1,transform:'translateY(0)'}],{duration:1600,easing:'ease-out'});
+}
+if(random==='rotate'){
+img.animate([{opacity:0,transform:'rotate(-10deg) scale(0.8)'},{opacity:1,transform:'rotate(0deg) scale(1)'}],{duration:1600,easing:'ease-out'});
+}
+}
+function render(){
+stage.innerHTML='';
+slides.forEach((slide,index)=>{
+const el=document.createElement('div');
+el.className='slide';
+if(index===current){el.classList.add('active');}
+const title=document.createElement('div');
+title.className='slide-title level-'+slide.level;
+title.innerText=slide.title;
+el.appendChild(title);
+if(slide.image){
+const wrap=document.createElement('div');
+wrap.className='image-wrap';
+const img=document.createElement('img');
+img.className='slide-image';
+img.src=slide.image;
+wrap.appendChild(img);
+el.appendChild(wrap);
+if(index===current){
+setTimeout(()=>{imageAnimation(img)},200);
+}
+}
+stage.appendChild(el);
+});
+counter.innerText=(current+1)+' / '+slides.length;
+}
+function nextSlide(){
+current++;
+if(current>=slides.length){current=0;}
+render();
+}
+function prevSlide(){
+current--;
+if(current<0){current=slides.length-1;}
+render();
+}
+document.addEventListener('keydown',function(e){
+if(e.key==='ArrowRight'){nextSlide();}
+if(e.key==='ArrowLeft'){prevSlide();}
+});
+render();
+<\/script>
+</body>
+</html>`;
+
+newWindow.document.open();
+newWindow.document.write(html);
+newWindow.document.close();
+
+});
+
+</script>
+
+</body>
+</html>
+```

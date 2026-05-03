@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AMIT Interactive Mind Map</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Cairo',sans-serif;
+}
+
+body{
+  background:url('images/BG.jpg') center center / cover no-repeat fixed;
+  overflow:hidden;
+}
+
+.container{
+  display:flex;
+  height:100vh;
+}
+
+.sidebar{
+  width:360px;
+  background:#ffffff;
+  border-left:1px solid #e5e5e5;
+  padding:20px;
+  overflow-y:auto;
+  transition:0.4s ease;
+  position:relative;
+  z-index:5;
+}
+
+.sidebar.hidden{
+  transform:translateX(100%);
+  opacity:0;
+  width:0;
+  padding:0;
+  overflow:hidden;
+}
+
+.logo{
+  width:140px;
+  margin-bottom:20px;
+}
+
+.toggle-btn{
+  position:absolute;
+  top:20px;
+  right:20px;
+  width:auto;
+  padding:10px 16px;
+  border:none;
+  border-radius:12px;
+  background:linear-gradient(135deg,#ff3131,#ff5757);
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+  z-index:10;
+}
+
+.content{
+  flex:1;
+  position:relative;
+  overflow:auto;
+}
+
+input{
+  width:100%;
+  padding:14px;
+  border:none;
+  background:#f2f2f2;
+  border-radius:14px;
+  margin-bottom:15px;
+  font-size:15px;
+}
+
+button{
+  width:100%;
+  padding:14px;
+  border:none;
+  border-radius:14px;
+  margin-bottom:12px;
+  cursor:pointer;
+  font-weight:bold;
+  transition:0.3s;
+}
+
+button:hover{
+  transform:scale(1.03);
+}
+
+.primary-btn{
+  background:linear-gradient(135deg,#ff3131,#ff5757);
+  color:white;
+}
+
+.secondary-btn{
+  background:linear-gradient(135deg,#101828,#344054);
+  color:white;
+}
+
+.mindmap{
+  min-height:100vh;
+  padding:80px;
+  display:flex;
+  justify-content:center;
+  align-items:flex-start;
+}
+
+.tree{
+  display:flex;
+  justify-content:center;
+  align-items:flex-start;
+  flex-wrap:wrap;
+  gap:40px;
+}
+
+.node{
+  text-align:center;
+  position:relative;
+  animation:fadeIn 0.5s ease;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+
+.node-card{
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+  color:white;
+  padding:18px;
+  border-radius:22px;
+  min-width:200px;
+  box-shadow:0 15px 35px rgba(0,0,0,0.15);
+  cursor:pointer;
+  transition:0.35s;
+}
+
+.node-card:hover{
+  transform:translateY(-5px) scale(1.03);
+}
+
+.node-title{
+  font-size:18px;
+  font-weight:800;
+  margin-bottom:10px;
+}
+
+.image-wrapper{
+width:100%;
+display:flex;
+justify-content:center;
+align-items:center;
+}
+
+.node-image{
+display:block !important;
+position:relative !important;
+left:auto !important;
+right:auto !important;
+transform:none !important;
+margin:14px auto 0 auto !important;
+align-self:center !important;
+position:relative !important;
+left:50% !important;
+right:auto !important;
+transform:translateX(-50%) !important;
+margin-left:auto !important;
+margin-right:auto !important;
+align-self:center !important;
+position:relative;
+left:50% !important;
+right:auto !important;
+transform:translateX(-50%) !important;
+margin-left:auto !important;
+margin-right:auto !important;
+text-align:center;
+width:220px;
+max-height:180px;
+object-fit:contain;
+height:auto;
+  border-radius:16px;
+  display:block;
+  margin:auto;
+  animation:zoomIn 0.5s ease;
+}
+
+.children{
+  display:none;
+  margin-top:40px;
+  justify-content:center;
+  gap:25px;
+  flex-wrap:wrap;
+}
+
+.children.active{
+  display:flex;
+  animation:expand 0.5s ease;
+}
+
+.line{
+  width:2px;
+  height:30px;
+  background:#ddd;
+  margin:auto;
+  display:none;
+}
+
+.mini-btns{
+  display:flex;
+  gap:8px;
+  justify-content:center;
+  margin-top:10px;
+}
+
+.mini-btns button{
+  width:auto;
+  padding:8px 12px;
+  border-radius:10px;
+  font-size:12px;
+  margin:0;
+}
+
+.add-btn{
+  background:linear-gradient(135deg,#111111,#4a4a4a);
+  color:white;
+}
+
+.img-btn{
+  background:linear-gradient(135deg,#ff6a00,#ff9f43);
+  color:white;
+}
+
+.delete-btn{
+  background:linear-gradient(135deg,#E50914,#ff4d5a);
+  color:white;
+}
+
+.instructions{
+  color:#666;
+  line-height:2;
+  margin-top:20px;
+  font-size:14px;
+}
+
+@keyframes fadeIn{
+from{opacity:0;transform:translateY(20px)}
+to{opacity:1;transform:translateY(0)}
+}
+
+.zoomAnim{
+animation:zoomIn 0.7s ease;
+}
+
+.fadeAnim{
+animation:fadeOnly 1s ease;
+}
+
+.slideAnim{
+animation:slideUp 0.8s ease;
+}
+
+.rotateAnim{
+animation:rotateIn 0.8s ease;
+}
+
+@keyframes zoomIn{
+from{opacity:0;transform:scale(0.7)}
+to{opacity:1;transform:scale(1)}
+}
+
+@keyframes fadeOnly{
+from{opacity:0}
+to{opacity:1}
+}
+
+@keyframes slideUp{
+from{opacity:0;transform:translateY(40px)}
+to{opacity:1;transform:translateY(0)}
+}
+
+@keyframes rotateIn{
+from{opacity:0;transform:rotate(-10deg) scale(0.8)}
+to{opacity:1;transform:rotate(0deg) scale(1)}
+}
+
+@keyframes expand{
+  from{opacity:0;transform:scale(0.9)}
+  to{opacity:1;transform:scale(1)}
+}
+
+@keyframes zoomIn{
+  from{opacity:0;transform:scale(0.7)}
+  to{opacity:1;transform:scale(1)}
+}
+
+.zoomAnim{animation:zoomIn 0.7s ease;}
+
+@keyframes fadeOnly{
+  from{opacity:0}
+  to{opacity:1}
+}
+
+.fadeAnim{animation:fadeOnly 1s ease;}
+
+@keyframes slideUp{
+  from{opacity:0;transform:translateY(40px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+.slideAnim{animation:slideUp 0.8s ease;}
+
+@keyframes rotateIn{
+  from{opacity:0;transform:rotate(-10deg) scale(0.8)}
+  to{opacity:1;transform:rotate(0deg) scale(1)}
+}
+
+.rotateAnim{animation:rotateIn 0.8s ease;}
+
+@media(max-width:900px){
+
+.container{
+  flex-direction:column;
+}
+
+.sidebar{
+  width:100%;
+}
+
+.mindmap{
+  padding:40px 20px;
+}
+
+}
+
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<div class="sidebar" id="sidebar">
+
+<img src="images/amit-logo.png" class="logo">
+
+<h2 style="margin-bottom:20px;color:#101828">Mind Map Builder</h2>
+
+<input type="text" id="videoTitle" placeholder="اكتب اسم الفيديو">
+
+<input type="text" id="rootInput" placeholder="اكتب الفكرة الرئيسية">
+
+<button class="primary-btn" onclick="createRoot()">إنشاء الفكرة الرئيسية</button>
+
+<button class="secondary-btn" onclick="openPresentation()">Presentation Mode</button>
+
+<button class="secondary-btn" onclick="resetMap()">Reset</button>
+
+<div class="instructions">
+• اضغط على أي مستوى لفتح المستويات الفرعية بشكل Animated<br>
+• Add Child لإضافة مستوى فرعي جديد<br>
+• Add Image لإضافة صورة معبرة عن العنصر<br>
+• الصور يتم Resize تلقائي بدون distortion<br>
+• مناسبة للكورسات والشرح والبرزنتيشن
+</div>
+
+</div>
+
+<div class="content">
+
+<button class="toggle-btn" onclick="toggleSidebar()">☰</button>
+
+<div class="mindmap">
+<div id="tree" class="tree"></div>
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+const tree = document.getElementById('tree');
+
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('hidden');
+}
+
+function createRoot(){
+
+const value = document.getElementById('rootInput').value.trim();
+const videoTitle = document.getElementById('videoTitle').value.trim();
+window.currentVideoTitle = videoTitle;
+
+if(!value) return;
+
+tree.innerHTML='';
+
+const node = createNode(value);
+
+tree.appendChild(node);
+
+document.getElementById('rootInput').value='';
+
+}
+
+function createNode(text){
+
+const wrapper = document.createElement('div');
+const level = window.currentLevel || 0;
+wrapper.className='node';
+
+const card = document.createElement('div');
+card.className='node-card';
+
+if(level===0){
+card.style.background='linear-gradient(135deg,#E50914,#ff4d5a)';
+}else if(level===1){
+card.style.background='linear-gradient(135deg,#111111,#4a4a4a)';
+}else{
+card.style.background='linear-gradient(135deg,#001f54,#003b8e)';
+}
+
+const title = document.createElement('div');
+title.className='node-title';
+title.innerText=text;
+
+const img = document.createElement('img');
+img.className='node-image';
+img.style.display='none';
+
+card.appendChild(title);
+
+const line = document.createElement('div');
+line.className='line';
+
+const children = document.createElement('div');
+children.className='children';
+
+const btns = document.createElement('div');
+btns.className='mini-btns';
+
+const addBtn = document.createElement('button');
+addBtn.innerText='Add Child';
+addBtn.className='add-btn';
+
+const imgBtn = document.createElement('button');
+imgBtn.innerText='Add Image';
+imgBtn.className='img-btn';
+
+const deleteBtn = document.createElement('button');
+deleteBtn.innerText='Delete';
+deleteBtn.className='delete-btn';
+
+btns.appendChild(addBtn);
+btns.appendChild(imgBtn);
+btns.appendChild(deleteBtn);
+
+const imageWrapper = document.createElement('div');
+imageWrapper.className='image-wrapper';
+imageWrapper.style.width='100%';
+imageWrapper.style.display='flex';
+imageWrapper.style.justifyContent='center';
+imageWrapper.style.alignItems='center';
+imageWrapper.style.marginTop='12px';
+
+img.style.display='none';
+
+imageWrapper.appendChild(img);
+
+wrapper.appendChild(card);
+wrapper.appendChild(imageWrapper);
+wrapper.appendChild(btns);
+wrapper.appendChild(line);
+wrapper.appendChild(children);
+
+let imageShown = false;
+let childrenShown = false;
+
+card.addEventListener('click',()=>{
+
+if(img.src && !imageShown){
+
+img.style.display='none';
+
+const animations=['zoomAnim','fadeAnim','slideAnim','rotateAnim'];
+const randomAnim=animations[Math.floor(Math.random()*animations.length)];
+
+img.classList.remove('zoomAnim','fadeAnim','slideAnim','rotateAnim');
+void img.offsetWidth;
+img.classList.add(randomAnim);
+
+imageShown = true;
+return;
+
+}
+
+if(children.children.length===0) return;
+
+childrenShown = !childrenShown;
+
+children.classList.toggle('active');
+line.style.display = childrenShown ? 'block' : 'none';
+
+});
+
+addBtn.addEventListener('click',()=>{
+
+const childText = prompt('اكتب اسم المستوى الفرعي');
+
+if(!childText) return;
+
+window.currentLevel = level + 1;
+const child = createNode(childText);
+
+children.appendChild(child);
+
+children.classList.add('active');
+line.style.display='block';
+
+});
+
+imgBtn.addEventListener('click',()=>{
+
+const input = document.createElement('input');
+input.type='file';
+input.accept='image/*';
+
+input.onchange=(e)=>{
+
+const file = e.target.files[0];
+
+if(!file) return;
+
+const reader = new FileReader();
+
+reader.onload=(event)=>{
+
+img.src = event.target.result;
+img.style.display='block';
+
+const animations=['zoomAnim','fadeAnim','slideAnim','rotateAnim'];
+const randomAnim=animations[Math.floor(Math.random()*animations.length)];
+img.classList.remove('zoomAnim','fadeAnim','slideAnim','rotateAnim');
+img.classList.add(randomAnim);
+
+}
+
+reader.readAsDataURL(file);
+
+}
+
+input.click();
+
+});
+
+deleteBtn.addEventListener('click',()=>{
+
+if(confirm('هل تريد حذف العنصر؟')){
+wrapper.remove();
+}
+
+});
+
+return wrapper;
+
+}
+
+function openPresentation(){
+
+const presentation = window.open('','_blank');
+
+presentation.document.write(`
+
+<html dir="rtl">
+<head>
+<title>AMIT Presentation</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+
+<style>
+
+body{
+margin:0;
+font-family:Cairo,sans-serif;
+background:url('images/BG.jpg') center center / cover no-repeat fixed;
+overflow:auto;
+}
+
+.header{
+padding:20px 40px;
+}
+
+.logo{
+width:150px;
+}
+
+.wrapper{
+padding:30px 60px 80px;
+}
+
+.tree{
+display:flex;
+justify-content:center;
+flex-wrap:wrap;
+gap:40px;
+}
+
+.node{
+text-align:center;
+animation:fadeIn 0.5s ease;
+}
+
+.node-card{
+background:linear-gradient(135deg,#ff3131,#ff5757);
+color:white;
+padding:18px;
+border-radius:24px;
+min-width:220px;
+box-shadow:0 15px 40px rgba(0,0,0,0.15);
+cursor:pointer;
+transition:0.4s;
+}
+
+.node-card:hover{
+transform:translateY(-6px) scale(1.04);
+}
+
+.node-title{
+font-size:18px;
+font-weight:800;
+margin-bottom:10px;
+}
+
+.node-image{
+width:180px;
+height:120px;
+object-fit:contain;
+height:auto;
+border-radius:16px;
+}
+
+.children{
+display:none;
+margin-top:40px;
+justify-content:center;
+gap:25px;
+flex-wrap:wrap;
+}
+
+.line{
+width:2px;
+height:30px;
+background:#ddd;
+margin:auto;
+display:none;
+}
+
+.mini-btns{
+display:none;
+}
+
+@keyframes fadeIn{
+from{opacity:0;transform:translateY(20px)}
+to{opacity:1;transform:translateY(0)}
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="header" style="position:relative;height:170px;padding:0 40px;display:flex;align-items:flex-start;justify-content:space-between;">
+
+<img src="images/amit-logo.png" class="logo" style="position:absolute;left:40px;top:50%;transform:translateY(-50%);width:180px;z-index:2;">
+
+<div style="position:absolute;right:0;top:0;width:60%;height:145px;background:#2b2b2b;clip-path:polygon(0 0,100% 0,100% 100%,6% 100%,0 78%);
+display:flex;
+align-items:center;
+justify-content:center;
+padding:20px 40px;
+height:95px;
+top:0;">
+
+<div id="presentationVideoTitle" style="color:white;font-size:38px;font-weight:900;text-align:center;line-height:1.4;">
+${window.currentVideoTitle || 'Video Title'}
+</div>
+
+</div>
+
+</div>
+
+<div class="wrapper">
+${tree.innerHTML}
+</div>
+
+<script>
+
+const cards = document.querySelectorAll('.node-card');
+
+cards.forEach(card=>{
+
+const parent = card.parentElement;
+const children = parent.querySelector(':scope > .children');
+const line = parent.querySelector(':scope > .line');
+
+if(children){
+children.style.display='none';
+}
+
+let imageShown=false;
+let childrenShown=false;
+
+card.addEventListener('click',()=>{
+
+const image = parent.querySelector('.node-image');
+
+const nestedImages = children ? children.querySelectorAll('.node-image') : [];
+
+nestedImages.forEach(img=>{
+img.style.display='none';
+});
+
+if(image && image.src && !imageShown){
+
+image.style.display='block';
+
+const animations=['zoomAnim','fadeAnim','slideAnim','rotateAnim'];
+const randomAnim=animations[Math.floor(Math.random()*animations.length)];
+
+if(randomAnim==='zoomAnim'){
+image.animate([{opacity:0,transform:'scale(0.5)'},{opacity:1,transform:'scale(1)'}],{duration:1100,easing:'ease-out'});
+}
+
+if(randomAnim==='fadeAnim'){
+image.animate([{opacity:0},{opacity:1}],{duration:1400,easing:'ease-out'});
+}
+
+if(randomAnim==='slideAnim'){
+image.animate([{opacity:0,transform:'translateY(60px)'},{opacity:1,transform:'translateY(0)'}],{duration:1200,easing:'ease-out'});
+}
+
+if(randomAnim==='rotateAnim'){
+image.animate([{opacity:0,transform:'rotate(-12deg) scale(0.7)'},{opacity:1,transform:'rotate(0deg) scale(1)'}],{duration:1300,easing:'ease-out'});
+}
+
+imageShown=true;
+return;
+
+}
+
+if(!children || children.children.length===0) return;
+
+if(children.style.display==='none'){
+childrenShown=true;
+
+const nestedImages = children.querySelectorAll('.node-image');
+nestedImages.forEach(img=>{
+img.style.display='none';
+});
+children.style.display='flex';
+line.style.display='block';
+children.animate([
+{opacity:0,transform:'scale(0.8)'},
+{opacity:1,transform:'scale(1)'}
+],{duration:400,easing:'ease'});
+
+const directImages = Array.from(children.children).flatMap(node => Array.from(node.querySelectorAll(':scope > .node-image')));
+
+const animations=['zoomAnim','fadeAnim','slideAnim','rotateAnim'];
+
+directImages.forEach(img=>{
+
+const randomAnim = animations[Math.floor(Math.random()*animations.length)];
+
+if(randomAnim==='zoomAnim'){
+img.animate([{opacity:0,transform:'scale(0.5)'},{opacity:1,transform:'scale(1)'}],{duration:1100,easing:'ease-out'});
+}
+
+if(randomAnim==='fadeAnim'){
+img.animate([{opacity:0},{opacity:1}],{duration:1400,easing:'ease-out'});
+}
+
+if(randomAnim==='slideAnim'){
+img.animate([{opacity:0,transform:'translateY(60px)'},{opacity:1,transform:'translateY(0)'}],{duration:1200,easing:'ease-out'});
+}
+
+if(randomAnim==='rotateAnim'){
+img.animate([{opacity:0,transform:'rotate(-12deg) scale(0.7)'},{opacity:1,transform:'rotate(0deg) scale(1)'}],{duration:1300,easing:'ease-out'});
+}
+
+});
+}else{
+children.style.display='none';
+line.style.display='none';
+}
+
+})
+
+})
+
+<\/script>
+
+</body>
+</html>
+
+`)
+
+}
+
+function resetMap(){
+  tree.innerHTML='';
+}
+
+</script>
+
+</body>
+</html>
+
+    `);
+  }
+
+  function resetMap() {
+    tree.innerHTML = '';
+  }
+
+</script>
+
+</body>
+</html>
