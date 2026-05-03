@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AMIT Presentation Tool</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Cairo Font (matches other project files) -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body class="bg-white min-h-screen flex flex-col items-center justify-center font-['Cairo'] p-4">
+    <!-- Enlarged AMIT Logo (above H1) -->
+    <img src="images/amit-logo.png" alt="AMIT Logo" class="w-72 h-72 object-contain mb-8">
+    
+    <!-- Page Title -->
+    <h1 class="text-6xl font-black text-gray-900 mb-12 text-center">AMIT Presentation Tool</h1>
+    
+    <!-- Buttons Container -->
+    <div class="flex flex-col gap-6 w-full max-w-xs">
+        <!-- Slideshow Button -->
+        <button 
+            onclick="window.location.href='./AMIT_Slideshow.html'" 
+            class="bg-red-600 hover:bg-red-700 text-white font-bold py-4 px-6 rounded-2xl transition-all duration-300 ease-in-out shadow-xl hover:shadow-2xl hover:-translate-y-1 text-lg"
+        >
+            AMIT Slideshow
+        </button>
+        
+        <!-- Interactive Button -->
+        <button 
+            onclick="window.location.href='./AMIT_Interactive.html'" 
+            class="bg-red-600 hover:bg-red-700 text-white font-bold py-4 px-6 rounded-2xl transition-all duration-300 ease-in-out shadow-xl hover:shadow-2xl hover:-translate-y-1 text-lg"
+        >
+            AMIT Interactive
+        </button>
+    </div>
+</body>
+</html>
