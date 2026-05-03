@@ -105,6 +105,22 @@ button:hover{
   background:linear-gradient(135deg,#101828,#344054);
   color:white;
 }
+.back-btn{
+  background:linear-gradient(135deg,#E50914,#ff4d5a);
+  color:white;
+  border:none;
+  padding:10px 20px;
+  border-radius:14px;
+  font-size:14px;
+  font-weight:800;
+  cursor:pointer;
+  transition:0.3s;
+  margin-bottom:15px;
+  width:100%;
+}
+.back-btn:hover{
+  transform:translateY(-2px);
+}
 
 .mindmap{
   min-height:100vh;
@@ -351,6 +367,8 @@ to{opacity:1;transform:rotate(0deg) scale(1)}
 <div class="sidebar" id="sidebar">
 
 <img src="images/amit-logo.png" class="logo">
+
+<button class="back-btn" onclick="window.location.href='index.html'">Back to Home</button>
 
 <h2 style="margin-bottom:20px;color:#101828">Mind Map Builder</h2>
 
@@ -671,6 +689,25 @@ display:none;
 @keyframes fadeIn{
 from{opacity:0;transform:translateY(20px)}
 to{opacity:1;transform:translateY(0)}
+}
+
+.back-btn{
+  position:absolute;
+  left:220px;
+  top:50%;
+  transform:translateY(-50%);
+  background:#E50914;
+  color:white;
+  border:none;
+  padding:10px 20px;
+  border-radius:14px;
+  font-weight:800;
+  cursor:pointer;
+  z-index:3;
+  transition:0.3s;
+}
+.back-btn:hover{
+  background:#ff4d5a;
 }
 
 </style>
