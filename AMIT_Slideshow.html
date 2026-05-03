@@ -498,24 +498,34 @@ padding:12px;
 border-radius:30px;
 box-shadow:0 30px 65px rgba(0,0,0,0.4);
 }
-.controls{
+.arrow-btn{
 position:fixed;
-bottom:25px;
-left:50%;
-transform:translateX(-50%);
-display:flex;
-gap:15px;
-z-index:20;
-}
-.controls button{
+top:50%;
+transform:translateY(-50%);
+width:60px;
+height:60px;
+border-radius:50%;
+background:#E50914;
 border:none;
-padding:16px 28px;
-border-radius:18px;
-font-size:18px;
-font-weight:900;
-background:linear-gradient(135deg,#111111,#4a4a4a);
 color:white;
+font-size:24px;
 cursor:pointer;
+z-index:20;
+display:flex;
+align-items:center;
+justify-content:center;
+box-shadow:0 4px 15px rgba(0,0,0,0.3);
+transition:0.3s;
+}
+.arrow-btn:hover{
+background:#ff4d5a;
+transform:translateY(-50%) scale(1.1);
+}
+.arrow-left{
+left:25px;
+}
+.arrow-right{
+right:25px;
 }
 .counter{
 position:fixed;
@@ -535,10 +545,8 @@ font-weight:800;
 <div class="video-title">${videoTitle}</div>
 </div>
 <div class="stage" id="stage"></div>
-<div class="controls">
-<button onclick="prevSlide()">Previous</button>
-<button onclick="nextSlide()">Next</button>
-</div>
+<button class="arrow-btn arrow-left" onclick="prevSlide()">←</button>
+<button class="arrow-btn arrow-right" onclick="nextSlide()">→</button>
 <div class="counter" id="counter"></div>
 <script>
 const slides=${JSON.stringify(slides)};
